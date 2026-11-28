@@ -44,9 +44,9 @@ button .dbadge{position:static;display:inline-block;margin-left:2px}.dtile{posit
 .mys{width:100px;height:130px;border-radius:50% 50% 48% 48%/62% 62% 38% 38%;background:radial-gradient(circle at 35% 30%,#8a76c4,#2a2145 70%);border:3px solid #ffe08a;box-shadow:0 0 22px #ffe08acc;display:flex;align-items:center;justify-content:center;font-size:52px;color:#ffe08a;font-weight:bold;position:relative}
 #getbody .mys.gshake{animation:gshk .2s infinite,glowp .7s infinite}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1)}}@keyframes wob{50%{transform:rotate(6deg) scale(1.06)}}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-#shopm .box,#boxm .box,#dexm .box{max-height:88vh;overflow:auto;min-width:290px;max-width:92vw}.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0;font-size:14px}.srow select{max-width:130px}
+#shopm .box,#boxm .box,#dexm .box,#colm .box{max-height:88vh;overflow:auto;min-width:290px;max-width:92vw}.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0;font-size:14px}.srow select{max-width:130px}
 #msg{flex:1}
-#menu,#shopm,#boxm,#dexm{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:8}#menu .box,#shopm .box,#boxm .box,#dexm .box{background:#2a3f57;border:3px solid #fff;border-radius:10px;padding:14px;min-width:270px;line-height:1.9}#menu h3{margin:0 0 6px}.danger{background:#c0392b;border-color:#6e1d14}
+#menu,#shopm,#boxm,#dexm,#colm{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:8}#menu .box,#shopm .box,#boxm .box,#dexm .box,#colm .box{background:#2a3f57;border:3px solid #fff;border-radius:10px;padding:14px;min-width:270px;line-height:1.9}#menu h3{margin:0 0 6px}.danger{background:#c0392b;border-color:#6e1d14}
 #cf{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:11}#cf .box{background:#2a3f57;border:3px solid #fff;border-radius:10px;padding:16px;text-align:center}
 #get{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:10;text-align:center;overflow:hidden}
 #getbody{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -70,7 +70,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 if(d.textContent.indexOf(m)<0&&d.textContent.length<400)d.textContent+=m+'\n'};
 window.addEventListener('error',function(e){__rep((e.message||'error')+(e.lineno?' (行'+e.lineno+')':''))});</script>
 <div id="wrap"><canvas id="cv" width="640" height="360"></canvas><div id="boot" style="position:absolute;left:0;right:0;top:35%;text-align:center;color:#12324a;font:14px/1.6 sans-serif;padding:0 24px;pointer-events:none">読み込み中…<br><small>この表示が消えないときは、ファイルが途中で切れています。GitHubには「Upload files」でファイルごとアップロードしてください。</small></div><div id="zoom"><button onclick="zoom(1.3)">＋</button><button onclick="zoom(.77)">－</button><br><button onclick="focusSel()">🔍</button><button onclick="zoom(0)">全体</button></div></div>
-<div id="bar"><div id="msg"></div><button onclick="openBox()">📦 ボックス</button><button id="dexbtn" onclick="openDex()">📖 図鑑</button><button id="colbtn" onclick="switchCol()" style="display:none">🌙 第2コロニーへ</button><button onclick="questInfo()">🚪 クエスト <small class="soon">近日公開</small></button><button onclick="openShop()">🛒 ショップ</button><button onclick="openMenu()">☰ メニュー</button></div>
+<div id="bar"><div id="msg"></div><button onclick="openBox()">📦 ボックス</button><button id="dexbtn" onclick="openDex()">📖 図鑑</button><button id="colbtn" onclick="openCol()" style="display:none">🗺 コロニー</button><button onclick="questInfo()">🚪 クエスト <small class="soon">近日公開</small></button><button onclick="openShop()">🛒 ショップ</button><button onclick="openMenu()">☰ メニュー</button></div>
 <div id="panel">モンスターをタップして選択</div>
 <div id="shopm"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">ショップ</h3><button onclick="closeShop()">閉じる</button></div><div id="shopBody"></div><div style="margin-top:8px"><button onclick="closeShop()">閉じる</button></div></div></div>
 <div id="boxm"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📦 たまごボックス</h3><button onclick="closeBox()">閉じる</button></div>
@@ -83,12 +83,13 @@ window.addEventListener('error',function(e){__rep((e.message||'error')+(e.lineno
 <div id="cdrow" style="display:none;margin:4px 0">コード <input id="cd" maxlength="16" style="width:130px;font:inherit;padding:3px"><button onclick="redeem()">決定</button></div>
 <div id="menumsg" class="dev"></div>
 <div id="menuInfo"></div>
-<div id="gm" style="display:none"><hr><div class="dev">GM：<button onclick="skip(1)">+1h</button><button onclick="skip(24)">+24h</button><button onclick="devExp()">EXP+50</button><button onclick="S.chestNext=0;chestCheck(now());closeMenu()">宝箱</button><button onclick="gmSummon()">オーロ召喚</button><button onclick="gmSummon('クラウン')">クラウン召喚</button><button onclick="gmSummon('ティア')">ティア召喚</button></div>
+<div id="gm" style="display:none"><hr><div class="dev">GM：<button onclick="skip(1)">+1h</button><button onclick="skip(24)">+24h</button><button onclick="devExp()">EXP+50</button><button onclick="S.chestNext=0;chestCheck(now());closeMenu()">宝箱</button><button onclick="gmSummon()">オーロ召喚</button><button onclick="gmSummon('クラウン')">クラウン召喚</button><button onclick="gmSummon('ティア')">ティア召喚</button><button onclick="gmDex()">図鑑全埋め</button></div>
 <div class="dev">アイテム追加 <select id="gi"><option value="coin">コイン</option><option value="stone">魔石</option><option value="gem">宝石</option><option value="timer">⏱</option><option value="xp">XPポーション</option><option value="f1">フルーツ</option><option value="f2">フルーツ袋</option><option value="f3">フルーツボックス</option><option value="shard">奇跡の欠片</option><option value="st">クエスト体力</option></select> <input id="gn" type="number" value="100" style="width:70px"><button onclick="gmAdd()">追加</button></div></div>
 <div class="dev" style="margin-top:8px"><button onclick="exportData()">💾 ファイルに保存</button> <button onclick="$('imp').click()">📂 読み込み</button><input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></div>
 <div style="margin-top:10px"><button class="danger" onclick="delData()">データをリセット</button><button onclick="closeMenu()">閉じる</button></div></div></div>
 <div id="dexm"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📖 図鑑</h3><button onclick="closeDex()">閉じる</button></div><div id="dexInfo" class="dev" style="margin:4px 0"></div><div id="dexDetail"></div><hr><div class="dev" style="margin-bottom:6px">たまごをタップすると、進化後のすがたが見られます</div><div id="dexGrid" class="bgrid"></div></div></div>
 <div id="info"><div class="box"><div style="font-size:44px">🚪</div><h3 style="margin:4px 0">クエスト　近日公開！</h3><div style="max-width:250px;line-height:1.6">キャラクターが敵と戦うクエストを準備中です。<br>もう少しだけ、お待ちください！</div><button style="margin-top:10px" onclick="$('info').style.display='none'">とじる</button></div></div>
+<div id="colm"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">🗺 コロニー</h3><button onclick="closeCol()">閉じる</button></div><div id="colBody" style="margin-top:6px"></div></div></div>
 <div id="get"><div id="getbody"></div><div id="gfl"></div></div>
 <div id="cf"><div class="box"><div id="cft" style="margin-bottom:10px;max-width:260px"></div><button id="cfy" class="danger"></button><button onclick="$('cf').style.display='none'">いいえ</button></div></div>
 <div id="nick"><div class="box"><div style="margin-bottom:8px;max-width:250px">神族に名前をつけます（3000コイン）<br>名前は8文字まで</div><input id="nki" maxlength="8" style="font:inherit;padding:4px;width:180px"><div style="margin-top:8px"><button onclick="nickOk()">決定</button><button onclick="$('nick').style.display='none'">やめる</button></div></div></div>
@@ -121,7 +122,7 @@ const CONFIG={
  FRUITS:[{id:'f1',name:'フルーツ',fill:50,gem:4},{id:'f2',name:'フルーツ袋',fill:100,gem:12},{id:'f3',name:'フルーツボックス',fill:200,gem:24}], // fill=満腹度回復 gem=宝石の価格
  XP_POTION:50, XP_POTION_STONE:150,                 // XPポーション：1個でXP+50、宝石50
  BASKET:{fill:100,coin:2000,gem:60},
- COLONY2_COST:{coin:20000,gem:1000,stone:1000},   // 第2コロニー（夜）の購入費用
+ COLONY_COST:[null,{coin:20000,gem:1000,stone:1000},{coin:30000,gem:1500,stone:1500},{coin:40000,gem:2000,stone:2000},{coin:50000,gem:2500,stone:2500},{coin:60000,gem:3000,stone:3000}], // 第2(夜)・春・夏・秋・冬コロニーの購入費用。順番に1つずつ
  DEX_REWARD:{egg:50,baby:100,adult:500,god:1000},     // 図鑑に登録したときのコイン（たまご/あかちゃん/せいたい/神族）
  COOK_FILL:100,                                  // トントン(神族)を「調理する」と、ほかの全員の満腹度がこれだけ回復                 // フルーツの詰め合わせ：コロニー全員の満腹度+fill
  NAMETAG_PRICE:3000,                             // 名札（神族に名前をつける）
@@ -206,7 +207,9 @@ function mk(sp,rar){const m={id:Math.random(),rar:rar||0,sp:sp??pickSpecies(rar|
 function place(m){m.gx=rnd(.4,S?S.size-.4:1.6);m.gy=rnd(.4,S?S.size-.4:1.6);m.tx=m.gx;m.ty=m.gy;m.w=rnd(1,4);m.ph=rnd(0,6);m.mode="idle";m.jt=0;m.flash=0}
 function load(){try{S=JSON.parse(localStorage.getItem(C.KEY))}catch(e){}
  if(!S){S={coin:C.START_COIN,stone:0,size:C.START_SIZE,mons:[],last:now(),acc:0};S.mons.push(mk(0))}
- S.box=S.box||[];S.dex=S.dex||{};S.boxCap=S.boxCap||C.BOX_START;S.gem=S.gem||0;S.xp=S.xp||0;S.timer=S.timer||0;if(!S.starter){S.starter=1;S.timer+=C.START_TIMER}S.f1=S.f1==null?C.START_FRUIT:S.f1;S.f2=S.f2||0;S.f3=S.f3||0;S.nm=S.nm||0;S.shard=S.shard||0;S.codes=S.codes||{};if(!S.chestNext)S.chestNext=now()+C.CHEST_H*3600;S.timer=S.timer||0;S.name=S.name||'';S.mons.forEach(place);[...S.mons,...(S.alt?S.alt.mons:[]),...S.box].forEach(lvFix);dispSize=S.size}
+ S.box=S.box||[];S.dex=S.dex||{};S.cur=S.cur||0;
+ if(!S.unl){S.unl=[true,false,false,false,false,false];S.cols=[null,null,null,null,null,null];if(S.alt){S.unl[0]=S.unl[1]=true;S.cols[S.cur?0:1]=S.alt;delete S.alt}}
+S.boxCap=S.boxCap||C.BOX_START;S.gem=S.gem||0;S.xp=S.xp||0;S.timer=S.timer||0;if(!S.starter){S.starter=1;S.timer+=C.START_TIMER}S.f1=S.f1==null?C.START_FRUIT:S.f1;S.f2=S.f2||0;S.f3=S.f3||0;S.nm=S.nm||0;S.shard=S.shard||0;S.codes=S.codes||{};if(!S.chestNext)S.chestNext=now()+C.CHEST_H*3600;S.timer=S.timer||0;S.name=S.name||'';S.mons.forEach(place);[...colMons(),...S.box].forEach(lvFix);dispSize=S.size}
 function save(){if(wiping)return;try{localStorage.setItem(C.KEY,JSON.stringify(S))}catch(e){}}
 const msg=t=>$('msg').textContent=t;
 
@@ -224,7 +227,7 @@ function hourStep(m){
  if(m.hunger>0&&needXp(m)){m.exp+=C.PASSIVE_EXP;evo(m)}
 }
 function advance(sec){S.acc+=sec;const n=Math.floor(S.acc/3600);S.acc-=n*3600;
- for(let i=0;i<n;i++){S.mons.forEach(hourStep);if(S.alt)S.alt.mons.forEach(hourStep)}return n}
+ for(let i=0;i<n;i++){S.mons.forEach(hourStep);S.cols.forEach(c=>{if(c)c.mons.forEach(hourStep)})}return n}
 function tick(){const t=now();const n=advance(t-S.last);S.last=t;chestCheck(t);if(dexSync())dexUI();save();hud();if(n){ui();shopUI()}return n}
 
 /* ===== アクション ===== */
@@ -305,10 +308,21 @@ function cook(){const m=cur();if(!m||m.dead||m.stage!=='god'||!SPECIES[m.sp].coo
  const t=S.mons.filter(x=>x!==m&&!x.dead&&x.stage!=='egg');if(!t.length)return msg('ほかに満腹度を回復できるキャラがいません');
  S.mons=S.mons.filter(x=>x!==m);sel=null;t.forEach(x=>{x.hunger=Math.min(C.HUNGER_MAX,x.hunger+C.COOK_FILL);if(x.hunger>0)x.starve=0;fxQ.push({m:x,k:'egg'})});
  act(`${nm}を調理した！ ${t.length}匹の満腹度が+${C.COOK_FILL}回復`)}
-function colUI(){const b=$('colbtn');if(!b)return;b.style.display=S.alt?'':'none';b.textContent=S.cur?'☀️ 第1コロニーへ':'🌙 第2コロニーへ'}
-function buyColony2(){const c=C.COLONY2_COST;if(S.alt||S.coin<c.coin||S.gem<c.gem||S.stone<c.stone)return;S.coin-=c.coin;S.gem-=c.gem;S.stone-=c.stone;S.alt={mons:[],size:C.START_SIZE};act('🌙 第2コロニーを手に入れた！ 画面下のボタンで行き来できます')}
-function switchCol(){if(!S.alt)return;const t=S.mons,z=S.size;S.mons=S.alt.mons;S.size=S.alt.size;S.alt={mons:t,size:z};S.cur=S.cur?0:1;sel=null;S.mons.forEach(place);dispSize=S.size;zoom(0);fxQ.length=0;parts.length=0;act(S.cur?'🌙 第2コロニーに来た':'☀️ 第1コロニーに戻った')}
-function moveCol(){const m=cur();if(!m||!S.alt)return;if(S.alt.size**2-S.alt.mons.length<=0)return msg('移動先のコロニーがいっぱいです');S.mons=S.mons.filter(x=>x!==m);m.mode='idle';S.alt.mons.push(m);sel=null;act(nmOf(m)+'を'+(S.cur?'第1':'第2')+'コロニーへ移動した')}
+const nUnl=()=>S.unl.filter(Boolean).length;
+const colMons=()=>[...S.mons,...S.cols.flatMap(c=>c?c.mons:[])];
+const nextCol=()=>{for(let i=1;i<COLS.length;i++)if(!S.unl[i])return i;return -1};
+let mvTo=-1;const mvDefault=()=>{for(let i=0;i<COLS.length;i++)if(i!==S.cur&&S.unl[i])return i;return -1};
+function colUI(){const b=$('colbtn');if(!b)return;b.style.display=nUnl()>1?'':'none';b.textContent='🗺 '+COLS[S.cur].ic+' コロニー'}
+function colSize(i){return i===S.cur?[S.mons.length,S.size]:[S.cols[i].mons.length,S.cols[i].size]}
+function colBody(){$('colBody').innerHTML=COLS.map((c,i)=>{if(!S.unl[i])return `<div class="srow"><span>🔒 ？？？</span><span class="dev">未解放</span></div>`;const[n,z]=colSize(i);
+ return `<div class="srow"><span>${c.ic} ${c.n}　${n}/${z*z}</span>${i===S.cur?'<span class="dev">いまここ</span>':`<button onclick="gotoCol(${i})">行く</button>`}</div>`}).join('')}
+function openCol(){colBody();$('colm').style.display='flex'}
+function closeCol(){$('colm').style.display='none'}
+function buyColony(i){const c=C.COLONY_COST[i];if(i!==nextCol()||S.coin<c.coin||S.gem<c.gem||S.stone<c.stone)return;S.coin-=c.coin;S.gem-=c.gem;S.stone-=c.stone;S.unl[i]=true;S.cols[i]={mons:[],size:C.START_SIZE};act(COLS[i].ic+' '+COLS[i].n+'を手に入れた！ 画面下の「🗺 コロニー」で行き来できます')}
+function gotoCol(i){if(i===S.cur||!S.unl[i])return;S.cols[S.cur]={mons:S.mons,size:S.size};const c=S.cols[i];S.cols[i]=null;S.mons=c.mons;S.size=c.size;S.cur=i;sel=null;S.mons.forEach(place);dispSize=S.size;zoom(0);fxQ.length=0;parts.length=0;closeCol();act(COLS[i].ic+' '+COLS[i].n+'に来た')}
+function moveCol(){const m=cur();if(!m)return;const to=(mvTo>=0&&mvTo!==S.cur&&S.unl[mvTo])?mvTo:mvDefault();if(to<0)return;const c=S.cols[to];if(c.size**2-c.mons.length<=0)return msg('移動先のコロニーがいっぱいです');
+ S.mons=S.mons.filter(x=>x!==m);m.mode='idle';c.mons.push(m);sel=null;act(`${nmOf(m)}を${COLS[to].n}へ移動した`)}
+function gmDex(){if(!isGM())return;S.dex=S.dex||{};SPECIES.forEach(s=>{S.dex[s.n]={egg:2,baby:2,adult:2,god:2}});act();mm('図鑑をぜんぶ埋めました')}
 function questInfo(){$('info').style.display='flex'}
 function buyBasket(){const B=C.BASKET;if(S.coin<B.coin||S.gem<B.gem)return;const t=S.mons.filter(m=>!m.dead&&m.stage!=='egg');if(!t.length)return msg('満腹度を回復できるキャラがいません');
  ask(`コロニーの${t.length}匹の満腹度を+${B.fill}回復します（🪙${B.coin}・宝石${B.gem}）`,'はい、使う',()=>{S.coin-=B.coin;S.gem-=B.gem;t.forEach(m=>{m.hunger=Math.min(C.HUNGER_MAX,m.hunger+B.fill);if(m.hunger>0)m.starve=0});act('全員の満腹度が回復した！')})}
@@ -325,7 +339,7 @@ function act(t){if(t)msg(t);dexSync();save();ui();shopUI();boxUI();dexUI()}
 
 /* ===== UI ===== */
 let pick=-1;
-function hud(){colUI();$('menuInfo').innerHTML=`${S.alt?(S.cur?'🌙第2コロニー　':'☀️第1コロニー　'):''}キャパ: ${S.mons.length}/${S.size**2}（土地 ${S.size}×${S.size}）　📦 ${S.box.length}/${S.boxCap}<br>${ic('coin')} ${S.coin}　${ic('stone')} ${S.stone}　${ic('gem')} ${S.gem}　⏱ ${S.timer}<br>${ic('xp')} ${S.xp}　${ic('f1')} ${S.f1}　${ic('f2')} ${S.f2}　${ic('f3')} ${S.f3}${S.nm?'　'+ic('nm')+' '+S.nm:''}${S.shard?'　'+ic('shard')+' '+S.shard:''}<br>🕐 次回収集: ${Math.ceil((3600-S.acc)/60)}分`}
+function hud(){colUI();$('menuInfo').innerHTML=`${nUnl()>1?COLS[S.cur].ic+COLS[S.cur].n+'　':''}キャパ: ${S.mons.length}/${S.size**2}（土地 ${S.size}×${S.size}）　📦 ${S.box.length}/${S.boxCap}<br>${ic('coin')} ${S.coin}　${ic('stone')} ${S.stone}　${ic('gem')} ${S.gem}　⏱ ${S.timer}<br>${ic('xp')} ${S.xp}　${ic('f1')} ${S.f1}　${ic('f2')} ${S.f2}　${ic('f3')} ${S.f3}${S.nm?'　'+ic('nm')+' '+S.nm:''}${S.shard?'　'+ic('shard')+' '+S.shard:''}<br>🕐 次回収集: ${Math.ceil((3600-S.acc)/60)}分`}
 function ui(){hud();
  const m=cur();let h='モンスターをタップして選択';
  if(m){const s=SPECIES[m.sp],need=needXp(m);
@@ -335,7 +349,7 @@ function ui(){hud();
   経験 <span class="bar"><i style="width:${need?m.exp/need*100:100}%;background:#b48cff"></i></span> ${need?m.exp+'/'+need:'MAX'}（上限Lv.${lvCap(m)}${m.stage!=='god'?'で'+SL[ST[ST.indexOf(m.stage)+1]]+'に進化':''}）<br>`+
   (m.dead?`<button onclick="revive()" ${S.stone<C.REVIVE||S.gem<C.REVIVE_GEM?'disabled':''}>蘇生（${ic('stone')}${C.REVIVE} ${ic('gem')}${C.REVIVE_GEM}）</button>`:
   `${C.FRUITS.map((f,i)=>`<button onclick="feed(${i})" ${S[f.id]<1?'disabled':''}>${ic(f.id)}×${S[f.id]}</button>`).join('')}<button onclick="usePotion()" ${S.xp<1||!need?'disabled':''}>${ic('xp')}×${S.xp}</button>${S.nm>0?`<button onclick="eatNm()">${ic('nm')}悪夢の料理×${S.nm}</button>`:''}<button onclick="startMG()">ミニゲーム</button>${(SPECIES[m.sp].cook&&m.stage==='god')?'<button onclick="cook()">🍳 調理する</button>':''}`)}
-  h+=`<div class="dev">${bringInfo(m)}</div>`;if(S.alt)h+=`<div style="margin-top:4px"><button onclick="moveCol()">🚚 ${S.cur?'第1':'第2'}コロニーへ移動</button></div>`}
+  h+=`<div class="dev">${bringInfo(m)}</div>`;if(mvDefault()>=0){const to=(mvTo>=0&&mvTo!==S.cur&&S.unl[mvTo])?mvTo:mvDefault();h+=`<div style="margin-top:4px"><select onchange="mvTo=+this.value">${COLS.map((c,i)=>(i===S.cur||!S.unl[i])?'':`<option value="${i}" ${i===to?'selected':''}>${c.ic}${c.n}（空き${colSize(i)[1]**2-colSize(i)[0]}）</option>`).join('')}</select><button onclick="moveCol()">🚚 移動</button></div>`}}
  $('panel').innerHTML=h}
 let pickSp=0,pickRar=0;
 function shopUI(){const lst=speciesFor(pickRar);if(!lst.includes(pickSp))pickSp=lst[0];const fb=!SPECIES.some(s=>tierOf(s)===pickRar),c=C.EXPAND[S.size-C.START_SIZE],free=S.box.length<S.boxCap,free10=S.boxCap-S.box.length>=C.MULTI,gods=S.mons.filter(m=>m.stage==='god');
@@ -350,8 +364,8 @@ function shopUI(){const lst=speciesFor(pickRar);if(!lst.includes(pickSp))pickSp=
  ${row(`⏱ 時短（ふ化-${C.TIMER_H}h）×${S.timer}`,'',ic('gem')+C.TIMER_GEM_PRICE,S.gem<C.TIMER_GEM_PRICE,'buyTimer()')}
  ${row(`${ic('xp')} XPポーション（XP+${C.XP_POTION}）×${S.xp}`,'',ic('stone')+C.XP_POTION_STONE,S.stone<C.XP_POTION_STONE,"buyItem('xp')")}<hr>
  <div>🏷 名札（神族に名前をつける）</div>${gods.map(m=>row(rb(m)+nmOf(m),'',ic('coin')+C.NAMETAG_PRICE,S.coin<C.NAMETAG_PRICE,`nickOpen('${m.id}')`)).join('')||'<div class="dev">神族がいません</div>'}<hr>
- <div class="srow">🗺 土地拡張${S.alt?(S.cur?'（第2）':'（第1）'):''}${c?` ${S.size}→${S.size+1}<button onclick="expand()" ${S.coin<c.c||S.stone<c.s?'disabled':''}>${ic('coin')}${c.c} ${ic('stone')}${c.s}</button>`:'（最大）'}</div>
- <div class="srow"><span>🌙 第2コロニー（夜）</span>${S.alt?'購入済み':`<button onclick="buyColony2()" ${S.coin<C.COLONY2_COST.coin||S.gem<C.COLONY2_COST.gem||S.stone<C.COLONY2_COST.stone?'disabled':''}>${ic('coin')}${C.COLONY2_COST.coin} ${ic('gem')}${C.COLONY2_COST.gem} ${ic('stone')}${C.COLONY2_COST.stone}</button>`}</div>
+ <div class="srow">🗺 土地拡張${nUnl()>1?'（'+COLS[S.cur].ic+'）':''}${c?` ${S.size}→${S.size+1}<button onclick="expand()" ${S.coin<c.c||S.stone<c.s?'disabled':''}>${ic('coin')}${c.c} ${ic('stone')}${c.s}</button>`:'（最大）'}</div>
+ ${(()=>{const i=nextCol();if(i<0)return '<div class="srow"><span>🗺 コロニー</span><span class="dev">すべて解放済み</span></div>';const c=C.COLONY_COST[i],ok=S.coin>=c.coin&&S.gem>=c.gem&&S.stone>=c.stone;return `<div class="srow"><span>${COLS[i].ic} ${COLS[i].n}</span><button onclick="buyColony(${i})" ${ok?'':'disabled'}>${ic('coin')}${c.coin} ${ic('gem')}${c.gem} ${ic('stone')}${c.stone}</button></div>`})()}
  <div class="srow"><span>📦 ボックス ${S.box.length}/${S.boxCap}</span>${(()=>{const n=boxNext();if(!n)return'（最大）';const c=n.cost;return `<button onclick="boxUpgrade()" ${S.coin<c.coin||S.gem<c.gem||S.stone<c.stone?'disabled':''}>${S.boxCap}▶${Math.min(C.BOX_MAX,S.boxCap+n.add)} ${ic('coin')}${c.coin} ${ic('gem')}${c.gem} ${ic('stone')}${c.stone}</button>`})()}</div>
  <hr><div>キャラを売る</div>${S.mons.map(m=>row(`${rb(m)}${nmOf(m)}（${SL[m.stage]}）`,'',ic('coin')+sellPrice(m),false,`sellAsk('${m.id}')`)).join('')||'<div class="dev">いません</div>'}`}
 function isGM(){return S.gm===true}
@@ -368,7 +382,7 @@ let wiping=false;
 function ask(t,yl,fn){$('cft').textContent=t;$('cfy').textContent=yl;$('cfy').onclick=()=>{$('cf').style.display='none';fn()};$('cf').style.display='flex'}
 function delData(){ask('本当にリセットしますか？','はい',()=>ask('最終確認です。すべてのデータが消え、元に戻せません。リセットしますか？','はい、リセットする',resetAll))}
 function resetAll(){try{localStorage.removeItem(C.KEY)}catch(e){}
- S={coin:C.START_COIN,stone:0,gem:0,timer:C.START_TIMER,starter:1,xp:0,f1:C.START_FRUIT,f2:0,f3:0,nm:0,shard:0,codes:{},box:[],dex:{},boxCap:C.BOX_START,chest:false,chestNext:now()+C.CHEST_H*3600,name:S.name||'',size:C.START_SIZE,mons:[],last:now(),acc:0};S.mons.push(mk(0));dispSize=S.size;
+ S={coin:C.START_COIN,stone:0,gem:0,timer:C.START_TIMER,starter:1,xp:0,f1:C.START_FRUIT,f2:0,f3:0,nm:0,shard:0,codes:{},box:[],dex:{},unl:[true,false,false,false,false,false],cols:[null,null,null,null,null,null],cur:0,boxCap:C.BOX_START,chest:false,chestNext:now()+C.CHEST_H*3600,name:S.name||'',size:C.START_SIZE,mons:[],last:now(),acc:0};S.mons.push(mk(0));dispSize=S.size;
  sel=null;fxQ.length=0;parts.length=0;zoom(0);save();closeMenu();ui();shopUI();msg('データをリセットしました')}
 let gT=[];
 function gflash(a,c){const f=$('gfl');f.style.background=c||'#fff';f.style.transition='none';f.style.opacity=a;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .7s';f.style.opacity=0}))}
@@ -401,14 +415,34 @@ function nightSky(t){const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#
  g.save();g.shadowColor='#fff8c8';g.shadowBlur=24;g.fillStyle='#f4efc4';g.beginPath();g.arc(90,62,24,0,7);g.fill();g.restore();g.fillStyle='#dcd6a4';[[82,56,5],[98,70,4],[96,50,3]].forEach(c=>{g.beginPath();g.arc(c[0],c[1],c[2],0,7);g.fill()});
  const q=t%9;if(q<.8){const p=q/.8;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(100+p*220,20+p*90);g.lineTo(100+p*220-34,20+p*90-14);g.stroke()}}
 function fireflies(t){const n=dispSize;for(let i=0;i<16;i++){const u=(Math.sin(i*12.9+t*.35)*.5+.5)*n,v=(Math.sin(i*7.7+t*.3+1)*.5+.5)*n,[sx,sy]=P(u,v),a=.4+.6*Math.abs(Math.sin(t*2.5+i*1.7));g.save();g.shadowColor='#ffe98a';g.shadowBlur=10;g.fillStyle=`rgba(255,240,140,${a})`;g.fillRect(sx-1.5,sy-14-Math.sin(t*2+i)*4,3,3);g.restore()}}
-function sky(t){if(S.cur===1)return nightSky(t);const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#6cc3ff');k.addColorStop(1,'#d9f1ff');g.fillStyle=k;g.fillRect(0,0,W,H);
+function grad2(a,b){const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,a);k.addColorStop(1,b);g.fillStyle=k;g.fillRect(0,0,W,H)}
+function clouds(t,al){g.globalAlpha=al;[[40,50,1],[300,30,1.3],[520,80,.9]].forEach((c,i)=>cloud(((c[0]+t*(8+i*4))%(W+200))-100,c[1],c[2]));g.globalAlpha=1}
+function springSky(t){grad2('#9fd8ff','#ffe6f2');clouds(t,.9)}
+function autumnSky(t){grad2('#ee8a5e','#ffe2a8');clouds(t,.55)}
+function winterSky(t){grad2('#9eb3d1','#eaf2fb');clouds(t,.85)}
+function summerSky(t){const h=H*.42,k=g.createLinearGradient(0,0,0,h);k.addColorStop(0,'#45b8ff');k.addColorStop(1,'#bff0ff');g.fillStyle=k;g.fillRect(0,0,W,h);
+ g.save();g.shadowColor='#fff3a0';g.shadowBlur=30;g.fillStyle='#ffe45c';g.beginPath();g.arc(90,56,26,0,7);g.fill();g.restore();clouds(t,.9);
+ const s2=g.createLinearGradient(0,h,0,H);s2.addColorStop(0,'#3ec6ee');s2.addColorStop(1,'#0b68a8');g.fillStyle=s2;g.fillRect(0,h,W,H-h);
+ for(let i=0;i<12;i++){const y=h+10+i*(H-h-10)/12;g.strokeStyle=`rgba(255,255,255,${.12+.1*(i%3)})`;g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=14)g.lineTo(x,y+Math.sin(x*.045+t*1.4+i)*2.5);g.stroke()}
+ for(let i=0;i<18;i++){const q=Math.sin(i*91.3)*437.5,u=Math.abs(q-Math.floor(q)),v=Math.abs((q*5)%1),a=.3+.7*Math.abs(Math.sin(t*2+i));g.fillStyle=`rgba(255,255,255,${a})`;g.fillRect(u*W,h+8+v*(H-h-8),2,2)}}
+const COLS=[
+ {n:'第1コロニー',ic:'☀️',tile:['#4fcf3f','#5bd94a'],soil:['#7a4f2d','#5e3b20'],fl:['#ff7ac8','#fff']},
+ {n:'第2コロニー（夜）',ic:'🌙',tile:['#1f5a58','#256a64'],soil:['#3a2a4a','#2a1f38'],fl:['#ffd1f0','#cfe9ff'],sky:nightSky},
+ {n:'春のコロニー',ic:'🌸',tile:['#86e08a','#96e89a'],soil:['#8a5a3a','#6c4429'],fl:['#ff9ec7','#fff'],sky:springSky,wx:'🌸',dc:[[.12,.12,'🌷'],[.88,.12,'🌸'],[.12,.88,'🦋']]},
+ {n:'夏のコロニー（ビーチ）',ic:'🏖️',tile:['#f4de9e','#ecd490'],soil:['#cfae68','#a88a4c'],fl:['#ffb0c0','#fff'],sky:summerSky,dc:[[.1,.1,'🌴'],[.9,.1,'🐚'],[.1,.9,'🦀'],[.9,.9,'⭐']]},
+ {n:'秋のコロニー',ic:'🍁',tile:['#c98a3c','#bd7e32'],soil:['#6b4423','#52331a'],fl:['#e8452c','#ffd23f'],sky:autumnSky,wx:'🍂',dc:[[.12,.12,'🍁'],[.88,.12,'🎃'],[.12,.88,'🌰']]},
+ {n:'冬のコロニー',ic:'⛄',tile:['#f5faff','#e4eefa'],soil:['#8eaace','#6f8db3'],fl:['#cfe9ff','#fff'],sky:winterSky,wx:'❄️',dc:[[.12,.12,'🎄'],[.88,.12,'⛄'],[.12,.88,'🧣']]}];
+function weather(t){const w=COLS[S.cur].wx;if(!w)return;g.font='13px serif';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.85;
+ for(let i=0;i<24;i++){const sp=22+(i%5)*8,x=((i*83.7+Math.sin(t*.7+i)*16)%W+W)%W,y=((t*sp+i*47)%(H+30))-15;g.fillText(w,x,y)}g.globalAlpha=1}
+function decor(){const c=COLS[S.cur];if(!c.dc)return;const n=dispSize;g.textAlign='center';g.textBaseline='bottom';g.font='26px serif';c.dc.forEach(d=>{const[sx,sy]=P(d[0]*n,d[1]*n);g.fillText(d[2],sx,sy)})}
+function sky(t){if(S.cur>0)return COLS[S.cur].sky(t);const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#6cc3ff');k.addColorStop(1,'#d9f1ff');g.fillStyle=k;g.fillRect(0,0,W,H);
  [[40,50,1],[300,30,1.3],[520,80,.9]].forEach((c,i)=>cloud(((c[0]+t*(8+i*4))%(W+200))-100,c[1],c[2]))}
 function island(){const n=dispSize,d=26,a=P(0,n),b=P(n,n),r=P(n,0);
- poly([a,b,[b[0],b[1]+d],[a[0],a[1]+d]],(S.cur===1?'#3a2a4a':'#7a4f2d'));poly([b,r,[r[0],r[1]+d],[b[0],b[1]+d]],(S.cur===1?'#2a1f38':'#5e3b20'));
+ poly([a,b,[b[0],b[1]+d],[a[0],a[1]+d]],COLS[S.cur].soil[0]);poly([b,r,[r[0],r[1]+d],[b[0],b[1]+d]],COLS[S.cur].soil[1]);
  for(let x=0;x<n;x++)for(let y=0;y<n;y++){
-  const x1=Math.min(x+1,n),y1=Math.min(y+1,n);poly([P(x,y),P(x1,y),P(x1,y1),P(x,y1)],S.cur===1?((x+y)%2?'#1f5a58':'#256a64'):((x+y)%2?'#4fcf3f':'#5bd94a'));
+  const x1=Math.min(x+1,n),y1=Math.min(y+1,n);poly([P(x,y),P(x1,y),P(x1,y1),P(x,y1)],COLS[S.cur].tile[(x+y)%2?0:1]);
   for(let k=0;k<3;k++){const h=Math.sin((x*7+y*13+k*5)*91.7)*43758.5,u=Math.abs(h-Math.floor(h)),v=Math.abs((h*7)%1);
-   const p=P(x+.15+u*.7,y+.15+v*.7);g.fillStyle=S.cur===1?(k?'#cfe9ff':'#ffd1f0'):(k?'#fff':'#ff7ac8');g.fillRect(p[0]-2,p[1]-2,4,4)}}}
+   const p=P(x+.15+u*.7,y+.15+v*.7);g.fillStyle=COLS[S.cur].fl[k?1:0];g.fillRect(p[0]-2,p[1]-2,4,4)}}}
 /* ピクセルアート（緑背景を透過して埋め込み済み） */
 const SPR=JSON.parse(document.getElementById('sprdata').textContent);
 const SPR_SCALE=0.8; // 表示倍率
@@ -464,7 +498,7 @@ function frameBody(ts){
    if(d>.03){const v=Math.min(d,.28*dt);m.gx+=dx/d*v;m.gy+=dy/d*v}else{m.mode='idle';m.w=rnd(2,5)}}
   else{m.w-=dt;if(m.w<=0){if(Math.random()<.4){m.mode='jump';m.jt=0}else{m.mode='walk';m.tx=cl(m.gx+rnd(-1,1));m.ty=cl(m.gy+rnd(-1,1))}}}});
  sky(t);g.save();g.translate(W/2,H/2);g.scale(sc(),sc());g.translate(-cam.x,-cam.y);
- island();if(S.cur===1)fireflies(t);if(S.chest)drawChest(t);[...S.mons].sort((a,b)=>a.gx+a.gy-b.gx-b.gy).forEach(m=>drawMon(m,t));drawFx(dt);g.restore()}
+ island();decor();if(S.cur===1)fireflies(t);if(S.chest)drawChest(t);[...S.mons].sort((a,b)=>a.gx+a.gy-b.gx-b.gy).forEach(m=>drawMon(m,t));drawFx(dt);g.restore();weather(t)}
 function frame(ts){try{frameBody(ts)}catch(e){try{g.setTransform(1,0,0,1,0,0)}catch(_){}__rep('描画エラー: '+(e&&e.message))}requestAnimationFrame(frame)}
 function zoom(f){if(!f||(cam.z=Math.min(2,Math.max(1,cam.z*f)))<=1){cam.z=1;cam.x=W/2;cam.y=H/2-14}}
 function focusSel(){const m=cur();if(!m)return msg('先にモンスターを選んでください');const[sx,sy]=P(m.gx,m.gy);cam.x=sx;cam.y=sy-20;cam.z=1.6}
@@ -585,7 +619,7 @@ const DEXST=['egg','baby','adult','god'];let dexSel=0,dexLast=-1;
 function dexOrder(){const k=i=>SPECIES[i].tier===-1?9:(SPECIES[i].tier||0);return SPECIES.map((_,i)=>i).sort((a,b)=>k(a)-k(b)||a-b)}
 function dexCount(){let c=0,r=0;for(const n in S.dex)for(const st in S.dex[n]){if(S.dex[n][st]===1)c++;if(S.dex[n][st]===2)r++}return[c,r]}
 function dexBadge(){const b=$('dexbtn');if(!b)return;const c=dexCount()[0];if(c===dexLast)return;dexLast=c;b.innerHTML='📖 図鑑'+(c?' <span class="dbadge">!</span>':'')}
-function dexSync(){S.dex=S.dex||{};let ch=false;[...S.mons,...(S.alt?S.alt.mons:[])].forEach(m=>{const n=SPECIES[m.sp].n,d=S.dex[n]||(S.dex[n]={});for(let i=0;i<=ST.indexOf(m.stage);i++){if(!d[ST[i]]){d[ST[i]]=1;ch=true}}});dexBadge();return ch}
+function dexSync(){S.dex=S.dex||{};let ch=false;colMons().forEach(m=>{const n=SPECIES[m.sp].n,d=S.dex[n]||(S.dex[n]={});for(let i=0;i<=ST.indexOf(m.stage);i++){if(!d[ST[i]]){d[ST[i]]=1;ch=true}}});dexBadge();return ch}
 function dexUI(){const mod=$('dexm');if(!mod||mod.style.display!=='flex')return;S.dex=S.dex||{};const[c,r]=dexCount();
  $('dexInfo').textContent=`登録 ${r}/${SPECIES.length*4}`+(c?`　光る「？」をタップして登録！（${c}個）`:'');
  $('dexGrid').innerHTML=dexOrder().map(i=>{const n=SPECIES[i].n,d=S.dex[n]||{},e=d.egg||0,any=DEXST.some(st=>d[st]===1),R=C.RARITY[Math.max(0,SPECIES[i].tier||0)];
@@ -831,12 +865,12 @@ const MISSIONS=[
   ['y_bd50','絆Lv.50にする',()=>qMax('bond'),50,5000],['y_bd100','絆Lv.100にする',()=>qMax('bond'),100,15000],
   ['y_sh5','奇跡の欠片を5回使う',()=>qc('shard'),5,8000]
  ].forEach(([id,n,f,g,coin])=>MISSIONS.push({cat:id[0]==='t'?'称号':'やりこみ',id:'c_'+id,n,ok:()=>f()>=g,p:()=>[Math.min(f(),g),g],r:{coin}}))}
-MISSIONS.push({cat:'コロニー',id:'c_col2',n:'第2コロニーを手に入れる',ok:()=>!!S.alt,r:{coin:3000}});
+MISSIONS.push({cat:'コロニー',id:'c_col2',n:'第2コロニーを手に入れる',ok:()=>nUnl()>1,r:{coin:3000}});
 MISSIONS.push({cat:'図鑑',id:'c_dexall',n:'図鑑をすべて登録する',ok:()=>dexTotal()>=SPECIES.length*4,p:()=>[Math.min(dexTotal(),SPECIES.length*4),SPECIES.length*4],r:{coin:100000}});
 
 
 /* ---------- 共通 ---------- */
-function fieldMons(){return [...S.mons,...(S.alt?S.alt.mons:[])]}
+function fieldMons(){return colMons()}
 function allMons(){return [...fieldMons(),...S.box]}
 function deckMons(){const f=fieldMons();return (S.deck||[]).map(id=>f.find(m=>m.id===id)).filter(m=>m&&!m.dead)}
 const emoOf=m=>m.stage==='egg'?'🥚':SPECIES[m.sp].e[ST.indexOf(m.stage)-1];
@@ -845,7 +879,7 @@ const emoOf=m=>m.stage==='egg'?'🥚':SPECIES[m.sp].e[ST.indexOf(m.stage)-1];
 const qEImg=(k,cls)=>`<i class="qsp en_${k} ${cls||''}"></i>`;
 const qImg=(sp,stage,cls)=>`<i class="qsp ${IDS[sp]}_${stage} ${cls||''}"></i>`;
 const qImgM=(m,cls)=>qImg(m.sp,m.stage,cls);
-const qWhere=m=>S.mons.includes(m)?(S.cur?'🌙第2コロニー':'☀️第1コロニー'):(S.cur?'☀️第1コロニー':'🌙第2コロニー');
+const qWhere=m=>{const i=S.mons.includes(m)?S.cur:S.cols.findIndex(c=>c&&c.mons.includes(m));return i<0?'📦ボックス':COLS[i].ic+COLS[i].n};
 const qR=r=>Object.keys(r).map(k=>`${ic(k)}${r[k]}`).join(' ');
 function qFirst(q){const r={};[q.r,q.f].forEach(o=>{for(const k in o)r[k]=(r[k]||0)+o[k]});if(q.boss)r.shard=qShards(q);return r}
 const qShards=q=>Math.floor(QUESTS.indexOf(q)/5)+1;   // ボスの欠片：章が進むごとに+1（5面:1 → 10面:2 … 最終:7）
@@ -907,7 +941,7 @@ function lbMats(m){return allMons().filter(x=>x!==m&&x.sp===m.sp&&(x.rar||0)===(
 function limitBreak(){const m=cur();if(!m)return;m.lb=m.lb||0;if(m.lb>=QC.LB_MAX)return msg('最大まで凸しています');
  const need=QC.LB_NEED[m.rar||0],mats=lbMats(m);if(mats.length<need)return msg(`同じキャラ（同じレア度）があと${need-mats.length}匹必要です`);
  ask(`${nmOf(m)}を凸します。素材として同じキャラ${need}匹を消費します（たまご・低レベルから優先、名前つき・デッキのキャラは使いません）。`,'凸する',()=>{
-  const use=mats.slice(0,need),keep=x=>!use.includes(x);S.box=S.box.filter(keep);S.mons=S.mons.filter(keep);if(S.alt)S.alt.mons=S.alt.mons.filter(keep);
+  const use=mats.slice(0,need),keep=x=>!use.includes(x);S.box=S.box.filter(keep);S.mons=S.mons.filter(keep);S.cols.forEach(c=>{if(c)c.mons=c.mons.filter(keep)});
   m.lb++;S.lbc=(S.lbc||0)+1;m.flash=1.5;fxQ.push({m,k:'evo'});evo(m);act(`⭐ ${nmOf(m)}が${m.lb}凸！ 神族のレベル上限 Lv.${Math.min(C.LV.max,C.LV.cap+m.lb)}`)})}
 
 /* ---------- 選択パネルに追記 ---------- */
@@ -926,7 +960,7 @@ function hqCheck(){qInit();allMons().forEach(m=>{
  if(m.nick)qGrant(m,'bond');                        // そのキャラに名前を付けた
  if((m.rv||0)>=QC.HQ_REVIVE)qGrant(m,'revive')})}  // 同じキャラを2回蘇生（2回目に蘇生したそのキャラだけ）
 function qGrant(m,k){if(hasT(m,k))return;m.titles=m.titles||{};m.titles[k]=Date.now();save();qPopShow(k,m)}
-const _qSw=switchCol;switchCol=function(){const a=S.cur;_qSw();if(S.cur!==a){qInit();S.hq.mv++;hqCheck();save()}};
+const _qSw=gotoCol;gotoCol=function(i){const a=S.cur;_qSw(i);if(S.cur!==a){qInit();S.hq.mv++;hqCheck();save()}};
 const _qMv=moveCol;moveCol=function(){const m=cur(),n=S.mons.length;_qMv();if(S.mons.length<n){qInit();S.hq.mv++;if(m)m.mv=(m.mv||0)+1;hqCheck();save()}};
 // GM専用：選んだキャラの称号を付けたり外したりする（規格外の遺伝子は付けると完凸）
 function gmTitle(k){if(!isGM())return;const m=cur();if(!m||!TITLES[k])return;m.titles=m.titles||{};
@@ -1088,7 +1122,7 @@ function qbClose(){qbT.forEach(clearTimeout);qbT=[];$('qb').style.display='none'
 {const o=nickOk;nickOk=function(){const m=S.mons.find(x=>String(x.id)===String(S.nk)),b=m&&m.nick;o();if(m&&m.nick&&m.nick!==b)qCnt('name')}}
 {const o=revive;revive=function(){const m=cur(),d=m&&m.dead;o();if(d&&!m.dead)qCnt('rev')}}
 {const o=moveCol;moveCol=function(){const n=S.mons.length;o();if(S.mons.length<n)qCnt('move')}}
-{const o=switchCol;switchCol=function(){const a=S.cur;o();if(S.cur!==a)qCnt('sw')}}
+{const o=gotoCol;gotoCol=function(i){const a=S.cur;o(i);if(S.cur!==a)qCnt('sw')}}
 {const o=buyItem;buyItem=function(id){const b=S[id];o(id);if(S[id]>b)qCnt('buy')}}
 {const o=openChest;openChest=function(){const b=S.chest;o();if(b&&!S.chest)qCnt('chest')}}
 // 神族の調理：トントンを調理すると、食べたキャラ全員に称号「トントンの加護」
