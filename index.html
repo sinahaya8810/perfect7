@@ -122,7 +122,7 @@ const CONFIG={
  FRUITS:[{id:'f1',name:'フルーツ',fill:50,gem:4},{id:'f2',name:'フルーツ袋',fill:100,gem:12},{id:'f3',name:'フルーツボックス',fill:200,gem:24}], // fill=満腹度回復 gem=宝石の価格
  XP_POTION:50, XP_POTION_STONE:150,                 // XPポーション：1個でXP+50、宝石50
  BASKET:{fill:100,coin:2000,gem:60},
- COLONY_COST:[null,{coin:20000,gem:1000,stone:1000},{coin:30000,gem:1500,stone:1500},{coin:40000,gem:2000,stone:2000},{coin:50000,gem:2500,stone:2500},{coin:60000,gem:3000,stone:3000}], // 第2(夜)・春・夏・秋・冬コロニーの購入費用。順番に1つずつ
+ COLONY_COST:[null,{coin:20000,gem:1000,stone:1000},{coin:30000,gem:1500,stone:1500},{coin:40000,gem:2000,stone:2000},{coin:50000,gem:2500,stone:2500},{coin:60000,gem:3000,stone:3000},{coin:500000000,gem:25000000,stone:25000000}], // 第2(夜)・春・夏・秋・冬・ブタ小屋コロニーの購入費用。順番に1つずつ
  DEX_REWARD:{egg:50,baby:100,adult:500,god:1000},     // 図鑑に登録したときのコイン（たまご/あかちゃん/せいたい/神族）
  COOK_FILL:100,                                  // トントン(神族)を「調理する」と、ほかの全員の満腹度がこれだけ回復                 // フルーツの詰め合わせ：コロニー全員の満腹度+fill
  NAMETAG_PRICE:3000,                             // 名札（神族に名前をつける）
@@ -209,6 +209,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(C.KEY))}catch(e){}
  if(!S){S={coin:C.START_COIN,stone:0,size:C.START_SIZE,mons:[],last:now(),acc:0};S.mons.push(mk(0))}
  S.box=S.box||[];S.dex=S.dex||{};S.cur=S.cur||0;
  if(!S.unl){S.unl=[true,false,false,false,false,false];S.cols=[null,null,null,null,null,null];if(S.alt){S.unl[0]=S.unl[1]=true;S.cols[S.cur?0:1]=S.alt;delete S.alt}}
+ while(S.unl.length<7){S.unl.push(false);S.cols.push(null)}   // コロニーが増えたときの引き継ぎ
 S.boxCap=S.boxCap||C.BOX_START;S.gem=S.gem||0;S.xp=S.xp||0;S.timer=S.timer||0;if(!S.starter){S.starter=1;S.timer+=C.START_TIMER}S.f1=S.f1==null?C.START_FRUIT:S.f1;S.f2=S.f2||0;S.f3=S.f3||0;S.nm=S.nm||0;S.shard=S.shard||0;S.codes=S.codes||{};if(!S.chestNext)S.chestNext=now()+C.CHEST_H*3600;S.timer=S.timer||0;S.name=S.name||'';S.mons.forEach(place);[...colMons(),...S.box].forEach(lvFix);dispSize=S.size}
 function save(){if(wiping)return;try{localStorage.setItem(C.KEY,JSON.stringify(S))}catch(e){}}
 const msg=t=>$('msg').textContent=t;
@@ -382,7 +383,7 @@ let wiping=false;
 function ask(t,yl,fn){$('cft').textContent=t;$('cfy').textContent=yl;$('cfy').onclick=()=>{$('cf').style.display='none';fn()};$('cf').style.display='flex'}
 function delData(){ask('本当にリセットしますか？','はい',()=>ask('最終確認です。すべてのデータが消え、元に戻せません。リセットしますか？','はい、リセットする',resetAll))}
 function resetAll(){try{localStorage.removeItem(C.KEY)}catch(e){}
- S={coin:C.START_COIN,stone:0,gem:0,timer:C.START_TIMER,starter:1,xp:0,f1:C.START_FRUIT,f2:0,f3:0,nm:0,shard:0,codes:{},box:[],dex:{},unl:[true,false,false,false,false,false],cols:[null,null,null,null,null,null],cur:0,boxCap:C.BOX_START,chest:false,chestNext:now()+C.CHEST_H*3600,name:S.name||'',size:C.START_SIZE,mons:[],last:now(),acc:0};S.mons.push(mk(0));dispSize=S.size;
+ S={coin:C.START_COIN,stone:0,gem:0,timer:C.START_TIMER,starter:1,xp:0,f1:C.START_FRUIT,f2:0,f3:0,nm:0,shard:0,codes:{},box:[],dex:{},unl:[true,false,false,false,false,false,false],cols:[null,null,null,null,null,null,null],cur:0,boxCap:C.BOX_START,chest:false,chestNext:now()+C.CHEST_H*3600,name:S.name||'',size:C.START_SIZE,mons:[],last:now(),acc:0};S.mons.push(mk(0));dispSize=S.size;
  sel=null;fxQ.length=0;parts.length=0;zoom(0);save();closeMenu();ui();shopUI();msg('データをリセットしました')}
 let gT=[];
 function gflash(a,c){const f=$('gfl');f.style.background=c||'#fff';f.style.transition='none';f.style.opacity=a;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .7s';f.style.opacity=0}))}
@@ -415,26 +416,210 @@ function nightSky(t){const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#
  g.save();g.shadowColor='#fff8c8';g.shadowBlur=24;g.fillStyle='#f4efc4';g.beginPath();g.arc(90,62,24,0,7);g.fill();g.restore();g.fillStyle='#dcd6a4';[[82,56,5],[98,70,4],[96,50,3]].forEach(c=>{g.beginPath();g.arc(c[0],c[1],c[2],0,7);g.fill()});
  const q=t%9;if(q<.8){const p=q/.8;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(100+p*220,20+p*90);g.lineTo(100+p*220-34,20+p*90-14);g.stroke()}}
 function fireflies(t){const n=dispSize;for(let i=0;i<16;i++){const u=(Math.sin(i*12.9+t*.35)*.5+.5)*n,v=(Math.sin(i*7.7+t*.3+1)*.5+.5)*n,[sx,sy]=P(u,v),a=.4+.6*Math.abs(Math.sin(t*2.5+i*1.7));g.save();g.shadowColor='#ffe98a';g.shadowBlur=10;g.fillStyle=`rgba(255,240,140,${a})`;g.fillRect(sx-1.5,sy-14-Math.sin(t*2+i)*4,3,3);g.restore()}}
-function grad2(a,b){const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,a);k.addColorStop(1,b);g.fillStyle=k;g.fillRect(0,0,W,H)}
-function clouds(t,al){g.globalAlpha=al;[[40,50,1],[300,30,1.3],[520,80,.9]].forEach((c,i)=>cloud(((c[0]+t*(8+i*4))%(W+200))-100,c[1],c[2]));g.globalAlpha=1}
-function springSky(t){grad2('#9fd8ff','#ffe6f2');clouds(t,.9)}
-function autumnSky(t){grad2('#ee8a5e','#ffe2a8');clouds(t,.55)}
-function winterSky(t){grad2('#9eb3d1','#eaf2fb');clouds(t,.85)}
-function summerSky(t){const h=H*.42,k=g.createLinearGradient(0,0,0,h);k.addColorStop(0,'#45b8ff');k.addColorStop(1,'#bff0ff');g.fillStyle=k;g.fillRect(0,0,W,h);
- g.save();g.shadowColor='#fff3a0';g.shadowBlur=30;g.fillStyle='#ffe45c';g.beginPath();g.arc(90,56,26,0,7);g.fill();g.restore();clouds(t,.9);
- const s2=g.createLinearGradient(0,h,0,H);s2.addColorStop(0,'#3ec6ee');s2.addColorStop(1,'#0b68a8');g.fillStyle=s2;g.fillRect(0,h,W,H-h);
- for(let i=0;i<12;i++){const y=h+10+i*(H-h-10)/12;g.strokeStyle=`rgba(255,255,255,${.12+.1*(i%3)})`;g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=14)g.lineTo(x,y+Math.sin(x*.045+t*1.4+i)*2.5);g.stroke()}
- for(let i=0;i<18;i++){const q=Math.sin(i*91.3)*437.5,u=Math.abs(q-Math.floor(q)),v=Math.abs((q*5)%1),a=.3+.7*Math.abs(Math.sin(t*2+i));g.fillStyle=`rgba(255,255,255,${a})`;g.fillRect(u*W,h+8+v*(H-h-8),2,2)}}
+/* ===== 四季コロニーの背景（すべてキャンバス描画。動かない風景は一度だけ描いて保存） ===== */
+const rr=i=>{const h=Math.sin(i*127.1+311.7)*43758.5453;return h-Math.floor(h)};
+const BGC={};
+function bgCache(key,draw){if(!BGC[key]){const c=document.createElement('canvas');c.width=W;c.height=H;draw(c.getContext('2d'));BGC[key]=c}return BGC[key]}
+function layer(draw){const c=document.createElement('canvas');c.width=W;c.height=H;draw(c.getContext('2d'));return c}   // 別レイヤーに描いてから重ねる
+function lgrad(x,y0,y1,stops){const k=x.createLinearGradient(0,y0,0,y1);stops.forEach(s=>k.addColorStop(s[0],s[1]));return k}
+function ridge(x,base,amp,seed,col,step){x.fillStyle=col;x.beginPath();x.moveTo(0,H);for(let i=0;i<W+(step||8);i+=step||8){const v=Math.sin(i*.011+seed)*.5+Math.sin(i*.027+seed*2.3)*.3+Math.sin(i*.063+seed*5.1)*.2;x.lineTo(i,base-v*amp)}x.lineTo(W,H);x.closePath();x.fill()}
+function hill(x,y,col,seed,amp){x.fillStyle=col;x.beginPath();x.moveTo(0,H);for(let i=0;i<W+6;i+=6)x.lineTo(i,y-Math.sin(i*.009+seed)*amp-Math.sin(i*.021+seed*1.7)*amp*.4);x.lineTo(W,H);x.closePath();x.fill()}
+function puff(x,cx,cy,r,c1,c2){const k=x.createRadialGradient(cx-r*.3,cy-r*.35,r*.1,cx,cy,r);k.addColorStop(0,c1);k.addColorStop(1,c2);x.fillStyle=k;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+function cloudSprite(seed){const k='cl'+seed;if(BGC[k])return BGC[k];const c=document.createElement('canvas');c.width=220;c.height=110;const y=c.getContext('2d');   // ふんわりした雲（輪郭の線が出ないよう1枚にまとめて陰影を付ける）
+ y.filter='blur(1.5px)';for(let i=0;i<26;i++){const px=110+(rr(i+seed)-.5)*150*(1-Math.abs(rr(i*3+seed)-.5)),py=68-rr(i+seed*7)*30*(1-Math.abs(px-110)/90),r=14+rr(i+seed*5)*16;y.fillStyle='#eef3f9';y.beginPath();y.arc(px,py,r,0,7);y.fill()}
+ y.filter='none';y.globalCompositeOperation='source-atop';y.fillStyle=lgrad(y,20,100,[[0,'#ffffff'],[.6,'#f4f7fb'],[1,'#c9d5e4']]);y.fillRect(0,0,220,110);
+ for(let i=0;i<10;i++){const px=60+rr(i+seed*9)*100,py=30+rr(i+seed*11)*25,r=18+rr(i)*14,k2=y.createRadialGradient(px-6,py-8,0,px,py,r);k2.addColorStop(0,'rgba(255,255,255,.9)');k2.addColorStop(1,'rgba(255,255,255,0)');y.fillStyle=k2;y.fillRect(px-r,py-r,r*2,r*2)}
+ return BGC[k]=c}
+function softCloud(x,cx,cy,s,a,seed){const c=cloudSprite(seed||Math.round(cx));x.globalAlpha=a;x.drawImage(c,cx-110*s,cy-70*s,220*s,110*s);x.globalAlpha=1}
+function driftClouds(t,list,a){list.forEach((c,i)=>{const sp=cloudSprite(c[3]||i+1),w=220*c[2];g.globalAlpha=a;g.drawImage(sp,((c[0]+t*(5+i*3))%(W+w+40))-w,c[1]-55*c[2],w,110*c[2])});g.globalAlpha=1}
+
+/* ---------- 春：桜の丘と菜の花畑 ---------- */
+function sakuraTree(x,bx,by,s){x.strokeStyle='#5d3d30';x.lineCap='round';
+ const br=(px,py,a,l,w,d)=>{const ex=px+Math.cos(a)*l,ey=py+Math.sin(a)*l;x.lineWidth=w;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a+.3)*l*.5,py+Math.sin(a+.3)*l*.5,ex,ey);x.stroke();
+  if(d>0){br(ex,ey,a-.5,l*.72,w*.66,d-1);br(ex,ey,a+.45,l*.7,w*.66,d-1)}else blos(ex,ey)};
+ const P2=['#ffc6da','#ffb3cd','#ffd9e7','#f7a3c2','#fff0f5'];
+ const blos=(cx,cy)=>{for(let i=0;i<14;i++){const a=rr(cx*3+i)*6.3,d=rr(cy*5+i*7)*16*s;x.fillStyle=P2[i%5];x.globalAlpha=.85;x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.8,(5+rr(i+cx)*6)*s,0,7);x.fill()}x.globalAlpha=1};
+ br(bx,by,-Math.PI/2,46*s,9*s,3)}
+function springBg(x){
+ x.fillStyle=lgrad(x,0,H,[[0,'#7fc4f5'],[.45,'#c4e4fb'],[.7,'#fde7f0'],[1,'#fff4f7']]);x.fillRect(0,0,W,H);
+ const sun=x.createRadialGradient(110,40,0,110,40,170);sun.addColorStop(0,'rgba(255,255,240,.9)');sun.addColorStop(1,'rgba(255,255,240,0)');x.fillStyle=sun;x.fillRect(0,0,W,H);
+ softCloud(x,470,60,1.1,.8);softCloud(x,250,38,.8,.6);
+ ridge(x,H*.52,40,1.3,'rgba(160,180,215,.75)',6);ridge(x,H*.58,30,4.1,'rgba(150,196,170,.85)',6);
+ hill(x,H*.66,'#a7dc8f',.6,14);
+ [[40,H*.66,.55],[95,H*.64,.45],[560,H*.65,.5],[612,H*.67,.42],[300,H*.6,.3],[350,H*.61,.28]].forEach(p=>sakuraTree(x,p[0],p[1],p[2]));
+ hill(x,H*.8,'#88d077',2.2,12);
+ for(let i=0;i<260;i++){const px=rr(i)*W,py=H*.74+rr(i+500)*H*.12;if(px>150&&px<490&&py<H*.84)continue;x.fillStyle=['#ffe14d','#ffd21f','#fff3a6'][i%3];x.fillRect(px,py,2.5,2.5)}   // 菜の花
+ hill(x,H*.92,'#6cc35e',4.4,8);
+ [[24,H*.9,.85],[620,H*.92,.8]].forEach(p=>sakuraTree(x,p[0],p[1],p[2]));
+ for(let i=0;i<120;i++){const px=rr(i+900)*W,py=H*.86+rr(i+1300)*H*.14;x.fillStyle=['#ffffff','#ffb3cd','#ffe14d'][i%3];x.fillRect(px,py,2,2)}}
+function springSky(t){g.drawImage(bgCache('spring',springBg),0,0);driftClouds(t,[[60,48,.8,3],[380,34,1,5]],.85)}
+function petal(x,y,r,s,a,c){g.save();g.translate(x,y);g.rotate(a);g.scale(Math.cos(s)*.9+.1,1);g.fillStyle=c;g.beginPath();g.moveTo(0,-r);g.bezierCurveTo(r*.9,-r*.6,r*.8,r*.6,0,r);g.bezierCurveTo(-r*.8,r*.6,-r*.9,-r*.6,0,-r);g.fill();
+ g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(-r*.15,-r*.2,r*.25,r*.45,0,0,7);g.fill();g.restore()}
+function springFx(t){for(let i=0;i<38;i++){const sp=14+rr(i)*22,y=((t*sp+rr(i+40)*(H+40))%(H+40))-20,x=((rr(i+80)*W+t*(10+rr(i)*12)+Math.sin(t*.9+i)*24)%(W+40)+W+40)%(W+40)-20;
+ petal(x,y,2.6+rr(i+7)*2.6,t*2.2+i,t*(.8+rr(i))+i,['#ffc0d6','#ffd2e2','#f9a8c6'][i%3])}}
+
+/* ---------- 夏：リアルな海・入道雲・ヤシの木・日差しのゴースト ---------- */
+const SUN={x:528,y:54},HZ=H*.44,SH=H*.86;
+function palm(x,bx,by,s,lean){x.lineCap='round';let px=bx,py=by;const seg=9;for(let i=0;i<seg;i++){const nx=px+lean*s*(1+i*.25),ny=py-14*s;x.strokeStyle=i%2?'#8a6a45':'#7a5c3a';x.lineWidth=(9-i*.45)*s;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();px=nx;py=ny}
+ for(let f=0;f<7;f++){const a=-Math.PI/2+(f-3)*.55+lean*.05,L=(52+rr(f+bx)*14)*s;x.strokeStyle='#2c7a34';x.lineWidth=2.2*s;x.beginPath();x.moveTo(px,py);
+  const cx=px+Math.cos(a)*L*.55,cy=py+Math.sin(a)*L*.55-10*s,ex=px+Math.cos(a)*L,ey=py+Math.sin(a)*L+L*.45;x.quadraticCurveTo(cx,cy,ex,ey);x.stroke();
+  for(let k=1;k<12;k++){const q=k/12,lx=(1-q)*(1-q)*px+2*(1-q)*q*cx+q*q*ex,ly=(1-q)*(1-q)*py+2*(1-q)*q*cy+q*q*ey,ll=(1-q)*14*s+3*s;x.strokeStyle=k%2?'#3a9a42':'#2f8a38';x.lineWidth=1.6*s;
+   x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+Math.cos(a+1.4)*ll,ly+Math.sin(a+1.4)*ll+ll*.5);x.moveTo(lx,ly);x.lineTo(lx+Math.cos(a-1.4)*ll,ly+Math.sin(a-1.4)*ll+ll*.5);x.stroke()}}
+ x.fillStyle='#6b4a2a';[[-4,4],[4,5],[0,8]].forEach(c=>{x.beginPath();x.arc(px+c[0]*s,py+c[1]*s,3.5*s,0,7);x.fill()})}
+function summerBg(x){
+ x.fillStyle=lgrad(x,0,HZ,[[0,'#0b4fae'],[.55,'#2f8fe0'],[1,'#a8dcf6']]);x.fillRect(0,0,W,HZ+1);
+ const hz=x.createLinearGradient(0,HZ-26,0,HZ);hz.addColorStop(0,'rgba(255,255,255,0)');hz.addColorStop(1,'rgba(240,250,255,.75)');x.fillStyle=hz;x.fillRect(0,HZ-26,W,26);
+ x.drawImage(layer(y=>{for(let i=0;i<160;i++){const q=rr(i),hgt=Math.pow(rr(i+400),.8),cx=175+(q-.5)*(230-hgt*120)+Math.sin(hgt*5)*12,cy=HZ-6-hgt*150,r=8+rr(i+9)*16+(1-hgt)*8;   // 入道雲：もこもこを積み上げて陰影を付ける
+   y.fillStyle='#edf2f8';y.beginPath();y.arc(cx,cy,r,0,7);y.fill()}
+  for(let i=0;i<70;i++){const hgt=Math.pow(rr(i+800),.8),cx=175+(rr(i+700)-.5)*(220-hgt*120),cy=HZ-14-hgt*150,r=14+rr(i+900)*18,k=y.createRadialGradient(cx-r*.3,cy-r*.4,0,cx-r*.3,cy-r*.4,r);   // 日の当たる面をふんわり明るく
+   k.addColorStop(0,'rgba(255,255,255,.95)');k.addColorStop(1,'rgba(255,255,255,0)');y.globalCompositeOperation='source-atop';y.fillStyle=k;y.fillRect(cx-r*1.4,cy-r*1.4,r*2.8,r*2.8)}
+  y.globalCompositeOperation='source-atop';y.fillStyle=lgrad(y,HZ-170,HZ,[[0,'rgba(255,255,255,0)'],[.55,'rgba(200,214,232,.15)'],[1,'rgba(150,170,200,.6)']]);y.fillRect(0,0,W,H);
+  const sh=y.createRadialGradient(SUN.x,SUN.y,0,SUN.x,SUN.y,420);sh.addColorStop(0,'rgba(255,250,230,.35)');sh.addColorStop(1,'rgba(120,140,175,.18)');y.fillStyle=sh;y.fillRect(0,0,W,H);
+  y.globalCompositeOperation='destination-out';y.fillStyle='#000';y.fillRect(0,HZ,W,H)}),0,0);
+ x.fillStyle=lgrad(x,HZ-24,HZ,[[0,'rgba(220,235,248,0)'],[1,'rgba(225,238,250,.7)']]);x.fillRect(0,HZ-24,W,24);
+ softCloud(x,420,36,.7,.55);
+ x.fillStyle='#4d7d8e';x.beginPath();x.moveTo(430,HZ);[[440,HZ-6],[458,HZ-11],[474,HZ-8],[490,HZ-3]].forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(500,HZ);x.fill();
+ x.fillStyle='#5c8b98';x.beginPath();x.moveTo(36,HZ);x.quadraticCurveTo(52,HZ-7,70,HZ);x.fill();
+ x.fillStyle=lgrad(x,HZ,SH,[[0,'#4a8fbf'],[.18,'#1f6ea8'],[.55,'#127fae'],[.8,'#19a8bf'],[1,'#5fd7cf']]);x.fillRect(0,HZ,W,SH-HZ);
+ x.fillStyle=lgrad(x,SH-4,H,[[0,'#cdb98a'],[.15,'#e6d2a0'],[1,'#f6e7bd']]);x.fillRect(0,SH-4,W,H-SH+4);
+ for(let i=0;i<300;i++){x.fillStyle=`rgba(${i%2?'255,250,235':'180,150,100'},.5)`;x.fillRect(rr(i+50)*W,SH+rr(i+70)*(H-SH),1.5,1.5)}
+ palm(x,26,H-4,1.05,2.2);palm(x,618,H-2,.9,-2.4);
+ const pc=[552,SH-20];x.strokeStyle='#e9e4da';x.lineWidth=2.4;x.beginPath();x.moveTo(pc[0]+3,H-5);x.lineTo(pc[0],pc[1]-14);x.stroke();   // パラソル
+ x.save();x.beginPath();x.ellipse(pc[0],pc[1],38,20,0,Math.PI,2*Math.PI);x.closePath();x.clip();
+ for(let k=0;k<8;k++){x.fillStyle=k%2?'#fbfbf6':'#e8453c';x.beginPath();x.moveTo(pc[0],pc[1]-22);x.lineTo(pc[0]-40+k*10,pc[1]+1);x.lineTo(pc[0]-30+k*10,pc[1]+1);x.closePath();x.fill()}
+ x.fillStyle=lgrad(x,pc[1]-20,pc[1],[[0,'rgba(255,255,255,.25)'],[1,'rgba(0,0,0,.12)']]);x.fillRect(pc[0]-40,pc[1]-22,80,24);x.restore();
+ for(let k=0;k<8;k++){x.fillStyle=k%2?'#fbfbf6':'#e8453c';x.beginPath();x.arc(pc[0]-33.25+k*9.5,pc[1],4.75,0,Math.PI);x.fill()}
+ x.fillStyle='rgba(120,90,40,.25)';x.beginPath();x.ellipse(pc[0]+8,H-6,30,5,0,0,7);x.fill()}
+function summerSky(t){g.drawImage(bgCache('summer',summerBg),0,0);
+ const N=30;for(let r=0;r<N;r++){const f=r/N,y=HZ+(SH-HZ)*Math.pow(f,1.55)+2,L=4+f*30,gap=L*2.2+6,sp=3+f*14,off=((t*sp+rr(r)*gap*3)%(gap*2));   // 波：奥は細かく、手前ほど大きく
+  for(let x=-gap*2+off;x<W+gap;x+=gap){const j=rr(r*31+Math.floor(x))*4,yy=y+Math.sin(x*.05+t*1.3+r)*(1+f*2.5);
+   g.strokeStyle=`rgba(255,255,255,${.08+.3*f})`;g.lineWidth=.6+f*1.6;g.beginPath();g.moveTo(x+j,yy);g.quadraticCurveTo(x+j+L/2,yy-1-f*2,x+j+L,yy);g.stroke();
+   g.strokeStyle=`rgba(0,40,80,${.06+.14*f})`;g.beginPath();g.moveTo(x+j+L*.2,yy+1.5+f*2);g.lineTo(x+j+L*.9,yy+1.5+f*2);g.stroke()}}
+ for(let i=0;i<70;i++){const f=Math.pow(rr(i+3),1.3),y=HZ+2+(SH-HZ)*f*.95,x=SUN.x+(rr(i+17)-.5)*(8+f*150),a=Math.max(0,Math.sin(t*6+i*2.3));   // 太陽のきらめき
+  if(a>.55){g.fillStyle=`rgba(255,250,220,${(a-.55)*2})`;g.fillRect(x,y,1.5+f*3,1+f)}}
+ const fy=SH-2+Math.sin(t*.7)*5,back=Math.sin(t*.7);   // 打ち寄せる波の泡
+ g.fillStyle=`rgba(120,210,200,${.25+back*.1})`;g.beginPath();g.moveTo(0,fy-8);for(let x=0;x<=W;x+=10)g.lineTo(x,fy-6+Math.sin(x*.04+t)*2);g.lineTo(W,fy+8);g.lineTo(0,fy+8);g.fill();
+ g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(0,fy);for(let x=0;x<=W;x+=6)g.lineTo(x,fy+Math.sin(x*.07+t*1.5)*1.5+Math.sin(x*.19)*1.2);for(let x=W;x>=0;x-=6)g.lineTo(x,fy+3+Math.sin(x*.11+t)*1.5);g.fill();
+ for(let i=0;i<40;i++){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(rr(i+200)*W,fy+5+rr(i+260)*6+back*2,2,1)}
+ g.save();g.globalCompositeOperation='lighter';const sg=g.createRadialGradient(SUN.x,SUN.y,0,SUN.x,SUN.y,90);sg.addColorStop(0,'rgba(255,255,235,1)');sg.addColorStop(.12,'rgba(255,250,210,.9)');sg.addColorStop(.35,'rgba(255,230,160,.25)');sg.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=sg;g.fillRect(SUN.x-90,SUN.y-90,180,180);g.restore()}
+function summerFx(t){g.save();g.globalCompositeOperation='lighter';   // 日差しのゴースト（レンズフレア）
+ const cx=W/2,cy=H/2,vx=cx-SUN.x,vy=cy-SUN.y,fl=.85+.15*Math.sin(t*1.7);
+ for(let i=0;i<10;i++){const a=i*Math.PI/5+t*.05,L=60+(i%2)*40;const k=g.createLinearGradient(SUN.x,SUN.y,SUN.x+Math.cos(a)*L,SUN.y+Math.sin(a)*L);k.addColorStop(0,`rgba(255,250,220,${.35*fl})`);k.addColorStop(1,'rgba(255,250,220,0)');g.strokeStyle=k;g.lineWidth=1.5;g.beginPath();g.moveTo(SUN.x,SUN.y);g.lineTo(SUN.x+Math.cos(a)*L,SUN.y+Math.sin(a)*L);g.stroke()}
+ [[.35,9,'255,230,170',.22,0],[.6,22,'140,220,255',.10,1],[.82,6,'255,255,255',.25,0],[1.15,30,'170,255,190',.07,1],[1.4,14,'255,190,130',.12,0],[1.75,46,'150,170,255',.06,1],[2.05,11,'255,240,200',.14,0]].forEach(([k,r,c,a,ring])=>{
+  const x=SUN.x+vx*k,y=SUN.y+vy*k,gr=g.createRadialGradient(x,y,0,x,y,r);
+  if(ring){gr.addColorStop(0,`rgba(${c},${a*.3*fl})`);gr.addColorStop(.75,`rgba(${c},${a*.6*fl})`);gr.addColorStop(.92,`rgba(${c},${a*fl})`);gr.addColorStop(1,`rgba(${c},0)`)}
+  else{gr.addColorStop(0,`rgba(${c},${a*fl})`);gr.addColorStop(.7,`rgba(${c},${a*.6*fl})`);gr.addColorStop(1,`rgba(${c},0)`)}
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()});
+ g.restore()}
+
+/* ---------- 秋：紅葉の山・もみじ・すすき ---------- */
+function mapleTree(x,bx,by,s,cols){x.strokeStyle='#4a2e22';x.lineCap='round';x.lineWidth=7*s;x.beginPath();x.moveTo(bx,by);x.quadraticCurveTo(bx+4*s,by-30*s,bx-2*s,by-56*s);x.stroke();
+ x.lineWidth=3*s;[[-1,-38],[1,-30],[-1,-48]].forEach(([d,h])=>{x.beginPath();x.moveTo(bx,by+h*s);x.lineTo(bx+d*22*s,by+(h-14)*s);x.stroke()});
+ for(let i=0;i<60;i++){const a=rr(bx+i)*6.3,d=Math.sqrt(rr(by+i*3))*34*s;x.fillStyle=cols[i%cols.length];x.globalAlpha=.9;x.beginPath();x.arc(bx+Math.cos(a)*d*1.2,by-58*s+Math.sin(a)*d*.75,(5+rr(i*7)*6)*s,0,7);x.fill()}x.globalAlpha=1}
+function autumnBg(x){
+ x.fillStyle=lgrad(x,0,H,[[0,'#6f9bd1'],[.38,'#e9b48a'],[.62,'#ffd29a'],[1,'#ffe4b8']]);x.fillRect(0,0,W,H);
+ const sun=x.createRadialGradient(140,H*.48,0,140,H*.48,140);sun.addColorStop(0,'rgba(255,240,200,.95)');sun.addColorStop(.15,'rgba(255,214,150,.6)');sun.addColorStop(1,'rgba(255,200,140,0)');x.fillStyle=sun;x.fillRect(0,0,W,H);
+ softCloud(x,430,50,1,.45);softCloud(x,200,30,.7,.35);
+ ridge(x,H*.52,46,2.2,'rgba(140,110,150,.7)',6);
+ x.drawImage(layer(y=>{ridge(y,H*.62,40,5.6,'#a8562e',6);y.globalCompositeOperation='source-atop';   // 紅葉の山肌
+  for(let i=0;i<900;i++){y.fillStyle=['#c8402a','#e3792a','#f0b13a','#9c3b22','#7a6a2e','#f4c84c'][i%6];y.globalAlpha=.85;y.beginPath();y.arc(rr(i)*W,H*.48+rr(i+999)*H*.3,2+rr(i+77)*4,0,7);y.fill()}
+  y.globalAlpha=1;y.fillStyle=lgrad(y,H*.45,H*.7,[[0,'rgba(255,220,180,.25)'],[1,'rgba(0,0,0,0)']]);y.fillRect(0,0,W,H)}),0,0);
+ hill(x,H*.78,'#b36a35',1.4,10);
+ [[48,H*.8,.75,['#d8361f','#f05a28','#b8241a','#ff7a3a']],[118,H*.77,.55,['#f2b134','#f7cc4c','#e59a22']],[540,H*.78,.65,['#e2451f','#f27a2c','#c42d1c']],[606,H*.81,.8,['#d8361f','#ff6b2e','#a8201a']]].forEach(p=>mapleTree(x,...p));
+ x.fillStyle=lgrad(x,H*.86,H,[[0,'#9b5a2c'],[1,'#7a4320']]);hill(x,H*.9,x.fillStyle,3.3,6);
+ for(let i=0;i<220;i++){x.fillStyle=['#d8361f','#f2b134','#e86a2a','#8c3a1c'][i%4];x.fillRect(rr(i+3000)*W,H*.88+rr(i+3100)*H*.12,3,2)}
+ const grass=(bx,dir)=>{for(let i=0;i<14;i++){const sx=bx+i*4*dir,h=50+rr(i+bx)*40,c=sx+dir*(14+rr(i)*18);x.strokeStyle='#b8a170';x.lineWidth=1.4;x.beginPath();x.moveTo(sx,H);x.quadraticCurveTo(sx+dir*4,H-h*.6,c,H-h);x.stroke();
+  x.fillStyle='rgba(240,228,200,.9)';for(let k=0;k<6;k++){x.beginPath();x.ellipse(c-dir*k*1.5,H-h+k*3,3,1.5,dir*.6,0,7);x.fill()}}};
+ grass(4,1);grass(W-4,-1)}   // すすき
+function autumnSky(t){g.drawImage(bgCache('autumn',autumnBg),0,0);driftClouds(t,[[300,46,.9,8]],.55)}
+function maple(x,y,r,s,a,c){g.save();g.translate(x,y);g.rotate(a);g.scale(Math.cos(s)*.85+.15,1);g.fillStyle=c;g.beginPath();
+ for(let i=0;i<10;i++){const ang=-Math.PI/2+i*Math.PI/5,rad=i%2?r*.42:r*(i===4||i===6?.8:1);g.lineTo(Math.cos(ang)*rad,Math.sin(ang)*rad)}g.closePath();g.fill();
+ g.strokeStyle='rgba(90,30,10,.6)';g.lineWidth=.8;g.beginPath();g.moveTo(0,0);g.lineTo(0,r*1.1);g.stroke();g.restore()}
+function ginkgo(x,y,r,s,a){g.save();g.translate(x,y);g.rotate(a);g.scale(Math.cos(s)*.85+.15,1);g.fillStyle='#f5c63a';g.beginPath();g.moveTo(0,r*.6);g.arc(0,r*.6,r,-Math.PI*.85,-Math.PI*.15);g.closePath();g.fill();
+ g.strokeStyle='#b88a1c';g.lineWidth=.8;g.beginPath();g.moveTo(0,r*.6);g.lineTo(0,r*1.2);g.stroke();g.restore()}
+function autumnFx(t){for(let i=0;i<30;i++){const sp=16+rr(i+5)*20,y=((t*sp+rr(i+60)*(H+40))%(H+40))-20,x=((rr(i+90)*W+t*(14+rr(i)*10)+Math.sin(t*.7+i)*34)%(W+40)+W+40)%(W+40)-20,s=t*2+i,a=t*(.6+rr(i+2))+i;
+ if(i%4===3)ginkgo(x,y,4.5,s,a);else maple(x,y,4+rr(i+33)*2.5,s,a,['#d8361f','#f05a28','#e88b22','#b8241a'][i%4])}}
+
+/* ---------- 冬：雪山・雪をかぶったもみの木・山小屋 ---------- */
+function snowPine(x,bx,by,s,col){const layers=4;for(let l=0;l<layers;l++){const w=(26-l*5)*s,y=by-l*13*s,h=20*s;
+ x.fillStyle=col;x.beginPath();x.moveTo(bx-w,y);x.lineTo(bx,y-h);x.lineTo(bx+w,y);x.closePath();x.fill();
+ x.fillStyle='#f6faff';x.beginPath();x.moveTo(bx-w*.55,y-h*.45);x.lineTo(bx,y-h);x.lineTo(bx+w*.55,y-h*.45);x.quadraticCurveTo(bx,y-h*.3,bx-w*.55,y-h*.45);x.fill();
+ x.beginPath();x.ellipse(bx-w*.6,y-1,w*.35,2.2*s,0,0,7);x.ellipse(bx+w*.55,y-1,w*.3,2*s,0,0,7);x.fill()}
+ x.fillStyle='#4a3428';x.fillRect(bx-3*s,by,6*s,8*s)}
+function winterBg(x){
+ x.fillStyle=lgrad(x,0,H,[[0,'#6f87aa'],[.45,'#b9c9dc'],[.66,'#e3ebf4'],[1,'#f4f8fc']]);x.fillRect(0,0,W,H);
+ softCloud(x,150,40,1.3,.5);softCloud(x,470,30,1.1,.45);
+ const mtn=(base,amp,seed,col)=>x.drawImage(layer(y=>{ridge(y,base,amp,seed,col,5);y.globalCompositeOperation='source-atop';y.fillStyle='rgba(250,252,255,.96)';y.beginPath();y.moveTo(0,0);   // 雪をかぶった山頂
+  for(let i=0;i<W+5;i+=5){const v=Math.sin(i*.011+seed)*.5+Math.sin(i*.027+seed*2.3)*.3+Math.sin(i*.063+seed*5.1)*.2;y.lineTo(i,base-v*amp+amp*.5+Math.sin(i*.31)*4+Math.sin(i*.07)*5)}y.lineTo(W,0);y.closePath();y.fill();
+  y.fillStyle=lgrad(y,base-amp,base+20,[[0,'rgba(120,140,175,0)'],[1,'rgba(120,140,175,.35)']]);y.fillRect(0,0,W,H)}),0,0);
+ mtn(H*.5,70,1.7,'#8a9bb6');mtn(H*.6,44,4.4,'#7d8fa8');
+ hill(x,H*.7,'#e9f0f8',2.1,10);
+ for(let i=0;i<24;i++){const bx=rr(i+40)*W,by=H*.66+rr(i+41)*H*.06;if(bx>170&&bx<470)continue;snowPine(x,bx,by,.35+rr(i)*.15,'#5d7d7a')}
+ const cb=[520,H*.74];x.fillStyle='#7a4f33';x.fillRect(cb[0],cb[1]-22,46,24);x.fillStyle='#f6faff';x.beginPath();x.moveTo(cb[0]-6,cb[1]-20);x.lineTo(cb[0]+23,cb[1]-40);x.lineTo(cb[0]+52,cb[1]-20);x.closePath();x.fill();   // 山小屋
+ x.fillStyle='#ffd37a';x.fillRect(cb[0]+8,cb[1]-14,10,9);x.fillRect(cb[0]+28,cb[1]-14,10,9);const gl=x.createRadialGradient(cb[0]+23,cb[1]-10,0,cb[0]+23,cb[1]-10,40);gl.addColorStop(0,'rgba(255,210,120,.35)');gl.addColorStop(1,'rgba(255,210,120,0)');x.fillStyle=gl;x.fillRect(cb[0]-20,cb[1]-50,90,80);
+ x.fillStyle='#5b4a42';x.fillRect(cb[0]+34,cb[1]-46,6,12);
+ hill(x,H*.84,'#f2f6fb',4.8,8);
+ [[36,H*.92,1],[92,H*.88,.75],[600,H*.93,1.05],[560,H*.89,.7]].forEach(p=>snowPine(x,p[0],p[1],p[2],'#2f5a4a'));
+ x.fillStyle='rgba(150,175,210,.25)';for(let i=0;i<10;i++){x.beginPath();x.ellipse(rr(i+700)*W,H*.9+rr(i+710)*H*.08,30+rr(i)*30,4,0,0,7);x.fill()}}
+function winterSky(t){g.drawImage(bgCache('winter',winterBg),0,0)}
+function winterFx(t){for(let i=0;i<80;i++){const d=rr(i+11),sp=10+d*26,r=.8+d*2.4,y=((t*sp+rr(i+30)*(H+20))%(H+20))-10,x=((rr(i+50)*W+Math.sin(t*(.5+d)+i)*(10+d*14)+t*4)%W+W)%W;
+ const k=g.createRadialGradient(x,y,0,x,y,r*1.8);k.addColorStop(0,`rgba(255,255,255,${.6+d*.4})`);k.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=k;g.beginPath();g.arc(x,y,r*1.8,0,7);g.fill()}}
+
+/* ---------- 🐷 ブタ小屋：赤い豚舎・木の柵・どろんこ・干し草・サイロ ---------- */
+function pigShape(x,px,py,s,dir,mud){x.save();x.translate(px,py);x.scale(dir*s,s);   // 横向きのブタ
+ x.fillStyle='#f4a9b8';x.beginPath();x.ellipse(0,0,16,11,0,0,7);x.fill();
+ x.fillStyle='#ef98aa';[-10,-4,6,11].forEach(l=>x.fillRect(l-2,7,4,8));
+ x.fillStyle='#f4a9b8';x.beginPath();x.arc(15,-3,8,0,7);x.fill();
+ x.fillStyle='#e98aa0';x.beginPath();x.ellipse(22,-1,3.5,3,0,0,7);x.fill();x.fillStyle='#b85d72';x.fillRect(21,-2,1,2);x.fillRect(23,-2,1,2);
+ x.fillStyle='#e98aa0';x.beginPath();x.moveTo(11,-9);x.lineTo(14,-15);x.lineTo(17,-9);x.fill();
+ x.fillStyle='#3a2a2a';x.beginPath();x.arc(17,-5,1.2,0,7);x.fill();
+ x.strokeStyle='#e98aa0';x.lineWidth=1.5;x.beginPath();x.moveTo(-16,-2);x.bezierCurveTo(-22,-6,-18,-10,-21,-4);x.stroke();
+ if(mud){x.fillStyle='rgba(110,72,40,.75)';x.beginPath();x.ellipse(-4,5,9,5,0,0,7);x.fill();x.beginPath();x.arc(5,-4,3,0,7);x.fill()}
+ x.restore()}
+function pigBg(x){
+ x.fillStyle=lgrad(x,0,H,[[0,'#5fb2ea'],[.5,'#b9e2fa'],[.62,'#e8f6e0'],[1,'#e8f6e0']]);x.fillRect(0,0,W,H);
+ softCloud(x,150,44,1,.85,21);softCloud(x,450,30,.8,.7,23);
+ ridge(x,H*.55,22,3.3,'rgba(120,170,120,.7)',6);hill(x,H*.62,'#8fcf6a',1.9,8);
+ const silo=[58,H*.62];x.fillStyle=lgrad(x,0,0,[[0,'#cfd6dc'],[1,'#aab4bd']]);x.fillStyle='#b9c2c9';x.fillRect(silo[0],silo[1]-92,30,92);   // サイロ
+ x.fillStyle='#9aa4ac';for(let i=0;i<6;i++)x.fillRect(silo[0],silo[1]-88+i*15,30,2);x.fillStyle='#8c3b2e';x.beginPath();x.arc(silo[0]+15,silo[1]-92,15,Math.PI,0);x.fill();
+ const bx=470,by=H*.64;   // 赤い豚舎
+ x.fillStyle='#b33a2c';x.fillRect(bx,by-62,130,62);x.fillStyle='#9a2f23';x.fillRect(bx+130,by-56,30,56);
+ x.fillStyle='#6b2c22';x.beginPath();x.moveTo(bx-8,by-60);x.lineTo(bx+65,by-100);x.lineTo(bx+138,by-60);x.closePath();x.fill();
+ x.fillStyle='#5a241c';x.beginPath();x.moveTo(bx+130,by-58);x.lineTo(bx+65+8,by-100);x.lineTo(bx+168,by-56);x.lineTo(bx+160,by-56);x.closePath();x.fill();
+ x.strokeStyle='#f6efe2';x.lineWidth=3;x.strokeRect(bx+45,by-40,40,40);x.beginPath();x.moveTo(bx+45,by-40);x.lineTo(bx+85,by);x.moveTo(bx+85,by-40);x.lineTo(bx+45,by);x.stroke();
+ x.strokeRect(bx+56,by-86,18,16);x.fillStyle='#f3d27a';x.fillRect(bx+58,by-84,14,12);
+ x.lineWidth=2;x.strokeRect(bx+10,by-42,22,16);x.strokeRect(bx+100,by-42,22,16);
+ x.fillStyle='#e8d27a';x.fillRect(bx+12,by-40,18,12);x.fillRect(bx+102,by-40,18,12);
+ hill(x,H*.74,'#7fc35b',4.1,6);
+ x.fillStyle='#7a4f2e';x.beginPath();x.ellipse(W*.5,H*.86,250,26,0,0,7);x.fill();   // どろんこの水たまり
+ x.fillStyle='#8e6038';x.beginPath();x.ellipse(W*.5,H*.86,215,19,0,0,7);x.fill();
+ x.fillStyle='rgba(200,170,130,.35)';x.beginPath();x.ellipse(W*.47,H*.85,120,6,0,0,7);x.fill();
+ const bale=(cx,cy,s)=>{x.fillStyle='#e2b94e';x.fillRect(cx-18*s,cy-14*s,36*s,20*s);x.fillStyle='#d1a73c';x.fillRect(cx-18*s,cy-14*s,36*s,5*s);x.strokeStyle='#a87c22';x.lineWidth=1;
+  for(let i=0;i<8;i++){x.beginPath();x.moveTo(cx-18*s+rr(i+cx)*36*s,cy-14*s);x.lineTo(cx-18*s+rr(i+cx+3)*36*s,cy+6*s);x.stroke()}x.fillStyle='#8a5a22';x.fillRect(cx-8*s,cy-14*s,2*s,20*s);x.fillRect(cx+6*s,cy-14*s,2*s,20*s)};
+ bale(150,H*.76,1);bale(186,H*.77,.9);bale(168,H*.71,.85);bale(610,H*.8,1);
+ x.fillStyle='#7a5232';x.fillRect(380,H*.8,64,10);x.fillStyle='#5e3e25';x.fillRect(384,H*.8+10,4,8);x.fillRect(436,H*.8+10,4,8);x.fillStyle='#c9a75a';x.fillRect(382,H*.8-3,60,4);   // えさ箱
+ const fence=(y,s)=>{for(let fx=-6;fx<W+20;fx+=34*s){x.fillStyle='#8a6440';x.fillRect(fx,y-26*s,6*s,30*s);x.fillStyle='#a07650';x.fillRect(fx,y-26*s,6*s,3*s)}
+  x.fillStyle='#9b7148';x.fillRect(0,y-20*s,W,5*s);x.fillRect(0,y-9*s,W,5*s);x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,y-15*s,W,1.5*s);x.fillRect(0,y-4*s,W,1.5*s)};
+ fence(H*.66,.8);
+ x.fillStyle=lgrad(x,H*.93,H,[[0,'#6fb64f'],[1,'#5ea443']]);x.fillRect(0,H*.93,W,H*.07);
+ fence(H,1.1);
+ for(let i=0;i<160;i++){const px=rr(i+4200)*W,py=H*.7+rr(i+4300)*H*.22;if(((px-W*.5)/255)**2+((py-H*.86)/30)**2<1)continue;x.fillStyle=['#5aa63f','#84c95e','#e2c35a'][i%3];x.fillRect(px,py,2,3)}}
+function pigSky(t){g.drawImage(bgCache('pig',pigBg),0,0);driftClouds(t,[[200,40,.7,25]],.6);
+ [[W*.35,H*.85,1,1],[W*.62,H*.86,-1,1],[W*.5,H*.88,1,1],[W*.2,H*.74,1,0],[W*.83,H*.76,-1,0]].forEach((p,i)=>{const bob=Math.abs(Math.sin(t*1.6+i*1.3))*(p[3]?1.2:2.5),wig=Math.sin(t*.4+i)*6*(p[3]?0:1);   // 泥あそびするブタ
+  pigShape(g,p[0]+wig,p[1]-bob,.55+(p[1]-H*.7)/H*.6,p[2],p[3])});
+ for(let i=0;i<6;i++){const ph=(t*.6+rr(i)*3)%3;if(ph<1){g.strokeStyle=`rgba(90,60,30,${.6*(1-ph)})`;g.lineWidth=1;g.beginPath();g.ellipse(W*.32+rr(i+5)*W*.36,H*.86+rr(i+9)*8,2+ph*7,1+ph*2.5,0,0,7);g.stroke()}}}   // 泥の波紋
+function pigFx(t){for(let i=0;i<10;i++){const y=((t*(8+rr(i)*8)+rr(i+20)*H)%(H+20))-10,x=((rr(i+30)*W+Math.sin(t*1.3+i)*20)%W+W)%W;   // 舞うわら
+ g.save();g.translate(x,y);g.rotate(t*(1+rr(i))+i);g.fillStyle='rgba(226,190,90,.85)';g.fillRect(-4,-.6,8,1.2);g.restore()}}
 const COLS=[
  {n:'第1コロニー',ic:'☀️',tile:['#4fcf3f','#5bd94a'],soil:['#7a4f2d','#5e3b20'],fl:['#ff7ac8','#fff']},
  {n:'第2コロニー（夜）',ic:'🌙',tile:['#1f5a58','#256a64'],soil:['#3a2a4a','#2a1f38'],fl:['#ffd1f0','#cfe9ff'],sky:nightSky},
- {n:'春のコロニー',ic:'🌸',tile:['#86e08a','#96e89a'],soil:['#8a5a3a','#6c4429'],fl:['#ff9ec7','#fff'],sky:springSky,wx:'🌸',dc:[[.12,.12,'🌷'],[.88,.12,'🌸'],[.12,.88,'🦋']]},
- {n:'夏のコロニー（ビーチ）',ic:'🏖️',tile:['#f4de9e','#ecd490'],soil:['#cfae68','#a88a4c'],fl:['#ffb0c0','#fff'],sky:summerSky,dc:[[.1,.1,'🌴'],[.9,.1,'🐚'],[.1,.9,'🦀'],[.9,.9,'⭐']]},
- {n:'秋のコロニー',ic:'🍁',tile:['#c98a3c','#bd7e32'],soil:['#6b4423','#52331a'],fl:['#e8452c','#ffd23f'],sky:autumnSky,wx:'🍂',dc:[[.12,.12,'🍁'],[.88,.12,'🎃'],[.12,.88,'🌰']]},
- {n:'冬のコロニー',ic:'⛄',tile:['#f5faff','#e4eefa'],soil:['#8eaace','#6f8db3'],fl:['#cfe9ff','#fff'],sky:winterSky,wx:'❄️',dc:[[.12,.12,'🎄'],[.88,.12,'⛄'],[.12,.88,'🧣']]}];
-function weather(t){const w=COLS[S.cur].wx;if(!w)return;g.font='13px serif';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.85;
- for(let i=0;i<24;i++){const sp=22+(i%5)*8,x=((i*83.7+Math.sin(t*.7+i)*16)%W+W)%W,y=((t*sp+i*47)%(H+30))-15;g.fillText(w,x,y)}g.globalAlpha=1}
-function decor(){const c=COLS[S.cur];if(!c.dc)return;const n=dispSize;g.textAlign='center';g.textBaseline='bottom';g.font='26px serif';c.dc.forEach(d=>{const[sx,sy]=P(d[0]*n,d[1]*n);g.fillText(d[2],sx,sy)})}
+ {n:'春のコロニー',ic:'🌸',tile:['#86e08a','#96e89a'],soil:['#8a5a3a','#6c4429'],fl:['#ff9ec7','#fff'],sky:springSky,fx:springFx},
+ {n:'夏のコロニー（ビーチ）',ic:'🏖️',tile:['#f4de9e','#ecd490'],soil:['#cfae68','#a88a4c'],fl:['#fffaf0','#d9be82'],sky:summerSky,fx:summerFx},
+ {n:'秋のコロニー',ic:'🍁',tile:['#c98a3c','#bd7e32'],soil:['#6b4423','#52331a'],fl:['#e8452c','#ffd23f'],sky:autumnSky,fx:autumnFx},
+ {n:'冬のコロニー',ic:'⛄',tile:['#f5faff','#e4eefa'],soil:['#8f8478','#6e655c'],fl:['#cfe9ff','#fff'],sky:winterSky,fx:winterFx},
+ {n:'ブタ小屋のコロニー',ic:'🐷',tile:['#d6b45c','#cba84e'],soil:['#7a5232','#5e3e25'],fl:['#f2d77a','#9a6a2e'],sky:pigSky,fx:pigFx}];
+function weather(t){const f=COLS[S.cur].fx;if(f)f(t)}   // 花びら・落ち葉・雪・日差しのゴーストは画面の手前に描く
+function decor(){}                                       // コロニーの上には何も置かない
 function sky(t){if(S.cur>0)return COLS[S.cur].sky(t);const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#6cc3ff');k.addColorStop(1,'#d9f1ff');g.fillStyle=k;g.fillRect(0,0,W,H);
  [[40,50,1],[300,30,1.3],[520,80,.9]].forEach((c,i)=>cloud(((c[0]+t*(8+i*4))%(W+200))-100,c[1],c[2]))}
 function island(){const n=dispSize,d=26,a=P(0,n),b=P(n,n),r=P(n,0);
